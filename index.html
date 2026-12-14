@@ -95,7 +95,7 @@ figcaption{font-size:14px;color:var(--sub);margin-top:8px}
 
 <figure>
 <button class="zoom" type="button" data-i="1" aria-label="엘리베이터 셀카 크게 보기">
-<img src="photo.jpg" alt="엘리베이터 거울 앞에서 노란 니트를 입고 찍은 셀카" width="1000" height="1382" loading="lazy">
+<img src="photo.jpg" alt="엘리베이터 거울 앞에서 노란 니트를 입고 찍은 셀카" width="1206" height="1679" loading="lazy">
 <span>눌러서 크게 보기</span>
 </button>
 <figcaption>오늘의 코디 📸 오래 기다릴 걸 알고 포근한 니트로</figcaption>
@@ -164,10 +164,12 @@ figcaption{font-size:14px;color:var(--sub);margin-top:8px}
 </main>
 
 <style>
-.lb{position:fixed;inset:0;background:#000;z-index:20;display:none;overflow:auto;cursor:zoom-out}
+.lb{position:fixed;inset:0;background:#000;z-index:20;display:none;overflow:hidden;touch-action:pan-y}
 .lb.on{display:grid;place-items:center}
-.lb img{max-width:100vw;max-height:100vh;object-fit:contain;cursor:zoom-in}
-.lb.big img{max-height:none;width:180vw;max-width:1800px;cursor:zoom-out}
+.lb img{width:100vw;height:100vh;height:100dvh;object-fit:contain;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lb button,.lb p{opacity:0;pointer-events:none;transition:opacity .2s}
+.lb.ui button,.lb.ui p{opacity:1;pointer-events:auto}
+.lb.ui p{pointer-events:none}
 .lb button{position:fixed;z-index:2;width:52px;height:52px;border:0;padding:0;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
 .lb button svg{width:30px;height:30px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .lb button:focus-visible{outline:2px solid #fff;border-radius:50%}
@@ -176,7 +178,7 @@ figcaption{font-size:14px;color:var(--sub);margin-top:8px}
 .lb .pv svg,.lb .nx svg{width:36px;height:36px}
 .lb p{position:fixed;top:max(24px,calc(env(safe-area-inset-top) + 14px));left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:500;margin:0;pointer-events:none}
 </style>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="사진 크게 보기. 화면을 누르면 닫기 버튼이 나타납니다">
 <img id="lbimg" alt="">
 <button class="x" id="lbx" type="button" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <button class="pv" id="pv" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
@@ -191,19 +193,19 @@ document.getElementById('tags').innerHTML=tags.map(t=>'<span>#'+t+'</span>').joi
 const pics=[...document.querySelectorAll('.zoom img')];
 const lb=document.getElementById('lb'),im=document.getElementById('lbimg'),cap=document.getElementById('cap');
 let cur=0;
-const show=i=>{cur=(i+pics.length)%pics.length;im.src=pics[cur].src;im.alt=pics[cur].alt;lb.classList.remove('big');cap.textContent=(cur+1)+' / '+pics.length};
-const open=i=>{show(i);lb.classList.add('on');document.body.style.overflow='hidden'};
-const close=()=>{lb.classList.remove('on','big');document.body.style.overflow=''};
+const show=i=>{cur=(i+pics.length)%pics.length;im.src=pics[cur].src;im.alt=pics[cur].alt;cap.textContent=(cur+1)+' / '+pics.length};
+const open=i=>{show(i);lb.classList.remove('ui');lb.classList.add('on');document.body.style.overflow='hidden'};
+const close=()=>{lb.classList.remove('on','ui');document.body.style.overflow=''};
 document.querySelectorAll('.zoom').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.i)));
-im.addEventListener('click',e=>{e.stopPropagation();lb.classList.toggle('big')});
-lb.addEventListener('click',close);
+let moved=false;
+lb.addEventListener('click',e=>{if(e.target.closest('button'))return;if(moved){moved=false;return}lb.classList.toggle('ui')});
 document.getElementById('lbx').addEventListener('click',e=>{e.stopPropagation();close()});
 document.getElementById('pv').addEventListener('click',e=>{e.stopPropagation();show(cur-1)});
 document.getElementById('nx').addEventListener('click',e=>{e.stopPropagation();show(cur+1)});
 addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
 let sx=null;
 lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-lb.addEventListener('touchend',e=>{if(sx===null||lb.classList.contains('big'))return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(cur+(d<0?1:-1));sx=null});
+lb.addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50){moved=true;show(cur+(d<0?1:-1))}sx=null});
 const like=document.getElementById('like'),n=document.getElementById('n'),h=document.getElementById('heart');
 like.addEventListener('click',()=>{const on=like.getAttribute('aria-pressed')!=='true';like.setAttribute('aria-pressed',on);h.textContent=on?'♥':'♡';n.textContent=27+(on?1:0)});
 const cp=document.getElementById('copy');
